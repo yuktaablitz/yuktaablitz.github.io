@@ -5,6 +5,9 @@ import Image from "next/image";
 import { profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { MiniSphere } from "./MiniSphere";
+import { HeroExperience } from "./HeroExperience";
+import { experience } from "@/content/experience";
+import { CompanyMark } from "./CompanyMark";
 
 const ease = [0.2, 0.7, 0.2, 1] as const;
 
@@ -20,9 +23,9 @@ export function Hero() {
     reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay: d, ease } };
 
   return (
-    <section className="grid items-end gap-10 pb-20 pt-14 md:grid-cols-[minmax(0,1fr)_auto] md:pt-24">
+    <section className="grid items-end gap-x-10 gap-y-8 pb-12 pt-10 md:grid-cols-[minmax(0,1fr)_auto] md:pt-14">
       <div>
-        <h1 className="font-display text-[clamp(3.25rem,9vw,7.25rem)] font-semibold leading-[0.92] tracking-[-0.035em] text-ink">
+        <h1 className="font-display text-[clamp(3rem,8vw,6rem)] font-semibold leading-[0.92] tracking-[-0.035em] text-ink">
           {["Yuktaa Sri", "Addanki"].map((line, i) => (
             <span key={line} className="block overflow-hidden pb-[0.06em]">
               <motion.span className="block" {...rise(i)}>
@@ -31,16 +34,32 @@ export function Hero() {
             </span>
           ))}
         </h1>
-        <motion.div className="mt-6" {...fade(0.4)}>
+        <motion.div className="mt-6 flex flex-wrap gap-3" {...fade(0.4)}>
           <MiniSphere groups={skills} count={skills.reduce((n, g) => n + g.skills.length, 0)} />
+          <a
+            href="#experience"
+            className="group inline-flex items-center gap-3 rounded-full border border-line bg-surface py-1.5 pl-2 pr-5 transition-colors hover:border-cobalt"
+          >
+            <span className="flex -space-x-2">
+              {experience.map((c, i) => (
+                <span key={c.name} className="rounded-xl ring-2 ring-surface transition-transform group-hover:translate-x-1" style={{ transitionDelay: `${i * 40}ms` }}>
+                  <CompanyMark mark={c.mark} color={c.color} size={36} delay={0.5 + i * 0.1} />
+                </span>
+              ))}
+            </span>
+            <span className="text-left leading-tight">
+              <span className="block font-medium text-ink group-hover:text-cobalt">See my experience</span>
+              <span className="block text-sm text-muted">{experience.length} roles, newest first</span>
+            </span>
+          </a>
         </motion.div>
-        <motion.p className="mt-7 max-w-[34ch] text-xl leading-snug text-ink md:text-2xl" {...fade(0.45)}>
+        <motion.p className="mt-6 max-w-[34ch] text-xl leading-snug text-ink md:text-2xl" {...fade(0.45)}>
           {profile.intro}
         </motion.p>
-        <motion.p className="mt-4 max-w-[58ch] leading-relaxed text-muted" {...fade(0.55)}>
+        <motion.p className="mt-3 max-w-[58ch] leading-relaxed text-muted" {...fade(0.55)}>
           {profile.detail}
         </motion.p>
-        <motion.div className="mt-8 flex flex-wrap items-center gap-3" {...fade(0.65)}>
+        <motion.div className="mt-6 flex flex-wrap items-center gap-3" {...fade(0.65)}>
           <a href="#projects" className="rounded-lg bg-ink px-5 py-2.5 font-medium text-paper transition-colors hover:bg-cobalt">
             See the projects
           </a>
@@ -64,7 +83,7 @@ export function Hero() {
           )}
         </motion.div>
       </div>
-      <div className="relative mx-auto w-[min(62vw,300px)] md:mx-0">
+      <div className="relative mx-auto w-[min(62vw,270px)] md:mx-0">
         <motion.div
           className="relative aspect-[4/5] overflow-hidden rounded-t-full border-[1.5px] border-ink bg-cobalt-soft"
           initial={reduce ? false : { clipPath: "inset(100% 0 0 0)" }}
@@ -87,6 +106,9 @@ export function Hero() {
           animate={{ scale: 1 }}
           transition={{ type: "spring", stiffness: 400, damping: 14, delay: 1.2 }}
         />
+      </div>
+      <div className="md:col-span-2">
+        <HeroExperience />
       </div>
     </section>
   );

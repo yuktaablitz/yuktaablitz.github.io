@@ -1,21 +1,58 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { OPEN_COMPANY } from "@/lib/events";
+import { CompanyMark } from "./CompanyMark";
 import type { Company } from "@/content/types";
 import { RichText } from "./RichText";
 
 export function Experience({ companies }: { companies: Company[] }) {
   // The most recent role starts open so the section never looks empty.
-  const [open, setOpen] = useState<string | null>(`${companies[0].name}-0`);
+  // Postman starts open: it's the strongest role, so the section never looks empty.
+  const first = companies.find((c) => c.name.startsWith("Postman")) ?? companies[0];
+  const [open, setOpen] = useState<string | null>(`${first.name}-0`);
   const reduce = useReducedMotion();
+  const root = useRef<HTMLDivElement>(null);
+  const items = useRef(new Map<string, HTMLElement>());
+  // A progress line down the left edge fills as you scroll through the roles.
+  const { scrollYProgress } = useScroll({ target: root, offset: ["start 80%", "end 60%"] });
+  const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const name = (e as CustomEvent<string>).detail;
+      setOpen(`${name}-0`);
+      // Wait a frame so the opened role has rendered, then scroll the page to that company.
+      requestAnimationFrame(() => {
+        const el = items.current.get(name);
+        if (!el) return;
+        const y = el.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+      });
+    };
+    window.addEventListener(OPEN_COMPANY, onOpen);
+    return () => window.removeEventListener(OPEN_COMPANY, onOpen);
+  }, [reduce]);
 
   return (
-    <div className="divide-y divide-line border-y border-line">
-      {companies.map((c) => (
-        <article key={c.name} className="grid gap-6 py-10 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-12">
-          <div>
+    <div ref={root} className="relative pl-6 md:pl-10">
+      <span aria-hidden className="absolute bottom-0 left-0 top-0 w-[3px] rounded-full bg-line" />
+      <motion.span aria-hidden className="absolute left-0 top-0 w-[3px] origin-top rounded-full bg-cobalt" style={{ scaleY: reduce ? 1 : fill, height: "100%" }} />
+      <div className="divide-y divide-line">
+      {companies.map((c, ci) => (
+        <article
+          key={c.name}
+          ref={(el) => {
+            if (el) items.current.set(c.name, el);
+          }}
+          className="relative grid scroll-mt-24 gap-6 py-10 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-12"
+        >
+          <span aria-hidden className="absolute -left-[1.85rem] top-12 h-4 w-4 rounded-full border-[3px] border-paper md:-left-[2.85rem]" style={{ background: c.color }} />
+          <div className="flex items-start gap-4">
+            <CompanyMark mark={c.mark} color={c.color} size={56} delay={ci * 0.1} />
+            <div>
             <h3 className="font-display text-3xl font-semibold tracking-tight text-ink">{c.name}</h3>
             <p className="mt-1 text-sm text-muted">{c.location}</p>
             {c.images.length > 0 && (
@@ -30,6 +67,7 @@ export function Experience({ companies }: { companies: Company[] }) {
                 ))}
               </div>
             )}
+            </div>
           </div>
 
           <ul className="space-y-3">
@@ -37,7 +75,12 @@ export function Experience({ companies }: { companies: Company[] }) {
               const id = `${c.name}-${i}`;
               const isOpen = open === id;
               return (
-                <li key={id} className="rounded-2xl border border-line bg-surface">
+                <motion.li
+                  key={id}
+                  className="rounded-2xl border bg-surface transition-colors"
+                  style={{ borderColor: isOpen ? c.color : "var(--color-line)" }}
+                  whileHover={reduce ? undefined : { y: -3, boxShadow: "0 14px 30px -18px rgba(20,35,27,0.35)" }}
+                >
                   <h4>
                     <button
                       type="button"
@@ -97,12 +140,13 @@ export function Experience({ companies }: { companies: Company[] }) {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </li>
+                </motion.li>
               );
             })}
           </ul>
         </article>
       ))}
+      </div>
     </div>
   );
 }

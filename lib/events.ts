@@ -7,3 +7,10 @@ export type SelectDetail = { slug: string; tech?: string };
 export function selectProject(slug: string, tech?: string) {
   window.dispatchEvent(new CustomEvent<SelectDetail>(SELECT_PROJECT, { detail: { slug, tech } }));
 }
+
+export const OPEN_COMPANY = "portfolio:open-company";
+
+/** Opens a company's first role in the Experience section and scrolls to it. */
+export function openCompany(name: string) {
+  window.dispatchEvent(new CustomEvent<string>(OPEN_COMPANY, { detail: name }));
+}

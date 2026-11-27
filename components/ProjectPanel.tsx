@@ -6,6 +6,7 @@ import { SELECT_PROJECT, type SelectDetail } from "@/lib/events";
 import { Diagram } from "./Diagram";
 import { AwardBadge } from "./Award";
 import { CountUp } from "./Motion";
+import { TechBadges } from "./TechBadges";
 
 type Props = {
   project: Project;
@@ -57,6 +58,9 @@ export function ProjectPanel({ project, initialTech, listen = false, hideTitle =
             {project.name}
           </h3>
         )}
+        <div className="mt-3">
+          <TechBadges names={diagram.techs.map((t) => t.name).slice(0, 6)} />
+        </div>
         <p className="mt-3 max-w-[60ch] text-[1.0625rem] leading-relaxed text-ink/90">{project.tagline}</p>
         {project.myPart && <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-muted">{project.myPart}</p>}
 

@@ -10,7 +10,7 @@ test("projects: picking a tech updates the diagram caption", async ({ page }) =>
 
 test("experience: a role expands and collapses", async ({ page }) => {
   await page.goto("/");
-  const role = page.getByRole("button", { name: /Software Engineer Dec 2023/ });
+  const role = page.locator("#experience").getByRole("button", { name: /Software Engineer Dec 2023/ });
   await role.click();
   await expect(role).toHaveAttribute("aria-expanded", "true");
 });
@@ -29,4 +29,11 @@ test("projects: hackathon demo video opens in its own tab", async ({ page }) => 
   await projects.getByRole("tab", { name: /Airlock/ }).click();
   await projects.getByRole("tab", { name: "Watch the demo" }).click();
   await expect(projects.locator('iframe[src*="WQ2wSw1bq8Q"]')).toBeVisible();
+});
+
+test("hero: an experience card opens that role", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForTimeout(1500);
+  await page.getByRole("button", { name: /San José State University/ }).first().click();
+  await expect(page.locator("#experience").getByRole("button", { name: /Instructional Student Assistant/ })).toHaveAttribute("aria-expanded", "true");
 });

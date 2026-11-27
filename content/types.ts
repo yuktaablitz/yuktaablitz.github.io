@@ -70,6 +70,9 @@ export type Role = {
 
 export type Company = {
   name: string;
+  /** Short lettermark and colour for the company tile (not the real logo). */
+  mark: string;
+  color: string;
   location: string;
   /** Photos from the job (office, team, badge). Put files in /public/images/experience. */
   images: { src: string; alt: string }[];

@@ -2,7 +2,29 @@ import type { Company } from "./types";
 
 export const experience: Company[] = [
   {
+    name: "San José State University",
+    mark: "SJSU",
+    color: "#0f5ea8",
+    location: "San Jose, CA",
+    images: [],
+    roles: [
+      {
+        title: "Instructional Student Assistant",
+        start: "Aug 2026",
+        end: "Present",
+        summary: "I mentor graduate students in DATA 200: Advanced Mathematics for Data Analytics.",
+        bullets: [
+          "Mentor graduate students in **1** graduate course on linear algebra, probability and optimization.",
+          "Design and grade Python lab assignments across a **16**-week semester, turning common mistakes into review sessions.",
+        ],
+        tech: ["Python", "Linear algebra", "Probability", "Optimization", "Mentoring"],
+      },
+    ],
+  },
+  {
     name: "Postman Inc.",
+    mark: "P",
+    color: "#e8552b",
     location: "New York, NY",
     images: [],
     roles: [
@@ -24,6 +46,8 @@ export const experience: Company[] = [
   },
   {
     name: "Experian",
+    mark: "E",
+    color: "#26478d",
     location: "Hyderabad, India (Remote)",
     images: [],
     roles: [
